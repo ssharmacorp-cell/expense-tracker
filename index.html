@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Folio · Expense tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f5f0;
+      color: #202b28;
+      font: 15px/1.5 system-ui;
+      margin: 0;
+    }
+    main {
+      width: min(1100px, 92%);
+      margin: auto;
+      padding-bottom: 60px;
+    }
+    header,
+    .line,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid #dcded6;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    strong span {
+      background: #254c40;
+      color: #c5ee95;
+      padding: 2px 9px;
+      border-radius: 10px;
+    }
+    h1 {
+      font: 42px Georgia;
+      margin: 0 auto 0 0;
+      letter-spacing: -1.5px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 auto 0 0;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #d9dfd7;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #46705d;
+      background: #eef4ec;
+    }
+    .primary,
+    .primary:hover {
+      background: #224d3e;
+      color: white;
+    }
+    .line {
+      margin: 28px 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    section,
+    dialog {
+      background: white;
+      border: 1px solid #e1e4dc;
+      border-radius: 20px;
+      padding: 22px;
+      min-width: 0;
+    }
+    section:first-child.total {
+      background: #1d4438;
+      color: #ecffca;
+    }
+    .total b {
+      font-size: clamp(20px, 3vw, 34px);
+      display: block;
+      letter-spacing: -1px;
+      overflow-wrap: anywhere;
+      margin-top: 8px;
+    }
+    .charts {
+      grid-template-columns: 1.25fr 1fr;
+    }
+    #bars {
+      display: flex;
+      height: 193px;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    #bars button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      border: none;
+      padding: 5px;
+      font-size: 13px;
+      align-items: center;
+    }
+    #bars div {
+      display: flex;
+      align-items: end;
+      gap: 3px;
+      height: 138px;
+      margin-bottom: 6px;
+    }
+    i {
+      display: inline-block;
+      background: #38836b;
+      border-radius: 5px;
+      width: 10px;
+      height: 10px;
+    }
+    #bars i {
+      width: clamp(10px, 1.5vw, 20px);
+    }
+    i.out {
+      background: #ed9970;
+    }
+    small {
+      color: #63716b;
+    }
+    #cats button {
+      display: block;
+      border: 0;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      padding: 6px;
+    }
+    #cats b {
+      float: right;
+    }
+    button.active,
+    #bars button.active {
+      background: #eff3e8;
+    }
+    meter {
+      display: block;
+      width: 100%;
+      height: 12px;
+    }
+    meter::-webkit-meter-optimum-value {
+      background: #eb936a;
+    }
+    .row {
+      padding: 14px 0;
+      border-top: 1px solid #eee;
+    }
+    .row div {
+      flex: 1;
+      overflow-wrap: anywhere;
+      min-width: 100px;
+    }
+    .row small {
+      display: block;
+    }
+    .positive {
+      color: #207258;
+    }
+    .row button {
+      padding: 6px 10px;
+    }
+    dialog {
+      width: min(420px, 95%);
+    }
+    dialog::backdrop {
+      background: #102c2580;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    label > * {
+      display: block;
+      width: 100%;
+    }
+    #remove {
+      color: #a83a29;
+      margin-right: auto;
+    }
+    #notice {
+      color: #a83a29;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #report .line {
+      margin-top: 0;
+    }
+    @media (max-width: 760px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        gap: 8px;
+      }
+      section {
+        padding: 14px;
+      }
+      .total {
+        padding: 10px;
+        font-size: 12px;
+      }
+      .total b {
+        font-size: 16px;
+      }
+      h1 {
+        font-size: 32px;
+        width: 100%;
+      }
+      header {
+        gap: 6px;
+      }
+      button,
+      input,
+      select {
+        padding: 9px;
+        font-size: 14px;
+      }
+      #search {
+        width: 100%;
+      }
+      .row {
+        gap: 6px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><span>≋</span> Folio</strong><button id="demo">Sample data</button
+      ><select id="currency" aria-label="Currency display">
+        <option>USD</option>
+        <option>INR</option>
+        <option>EUR</option>
+        <option>GBP</option>
+      </select>
+    </header>
+    <p id="notice" role="alert"></p>
+    <div class="line">
+      <h1>Overview</h1>
+      <input
+        type="month"
+        id="month"
+        min="1000-01"
+        max="9999-12"
+        aria-label="Report month"
+      /><button class="primary" id="add">＋ Add entry</button>
+    </div>
+    <div class="grid">
+      <section class="total">Net change<b id="net"></b></section>
+      <section class="total">Income<b id="income"></b></section>
+      <section class="total">Expenses<b id="expenses"></b></section>
+    </div>
+    <div class="grid charts">
+      <section>
+        <h2>Cash flow</h2>
+        <small
+          ><i></i> Income　<i class="out"></i> Expenses　·　Select a
+          month</small
+        >
+        <div id="bars"></div>
+        <small id="detail"></small>
+      </section>
+      <section>
+        <h2>Spending by category</h2>
+        <small>Select a category to filter entries</small>
+        <div id="cats"></div>
+      </section>
+    </div>
+    <section id="report">
+      <div class="line">
+        <h2>Transactions</h2>
+        <button id="clear" hidden></button
+        ><input
+          type="search"
+          id="search"
+          placeholder="Search transactions"
+          aria-label="Search transactions"
+        />
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+  <dialog>
+    <form>
+      <h2 id="title"></h2>
+      <label
+        >Type<select id="type">
+          <option>Expense</option>
+          <option>Income</option>
+        </select></label
+      >
+      <label
+        >Description<input
+          required
+          maxlength="70"
+          id="label"
+          placeholder="e.g. Groceries"
+          pattern=".*\S.*"
+      /></label>
+      <label
+        >Amount<input
+          id="amount"
+          required
+          type="number"
+          min=".01"
+          max="999999999.99"
+          step=".01"
+      /></label>
+      <label>Category<select id="category"></select></label>
+      <label
+        >Date<input
+          required
+          id="day"
+          type="date"
+          min="1000-01-01"
+          max="9999-12-31"
+      /></label>
+      <div class="line">
+        <button type="button" id="remove">Delete</button
+        ><button type="button" id="cancel">Cancel</button
+        ><button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, parent, text = "") => {
+      const n = document.createElement(tag);
+      n.textContent = text;
+      parent.append(n);
+      return n;
+    };
+    const today = new Date().toLocaleDateString("sv-SE");
+    const month = $("month"),
+      dialog = document.querySelector("dialog");
+    month.value = today.slice(0, 7);
+    let entries = [],
+      sample = false,
+      filter = "",
+      editing,
+      anchor = month.value;
+    const money = (n) =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: $("currency").value,
+      }).format(n / 100);
+    $("currency").value = localStorage.currency || "USD";
+    $("currency").onchange = () => {
+      localStorage.currency = $("currency").value;
+      render();
+    };
+    const totals = (rows) =>
+      rows.reduce(
+        ([a, b], r) => (r.cents > 0 ? [a + r.cents, b] : [a, b - r.cents]),
+        [0, 0],
+      );
+    function period(offset) {
+      const date = new Date(anchor + "-01T00:00Z");
+      date.setUTCMonth(date.getUTCMonth() + offset);
+      return date.toISOString().slice(0, 7);
+    }
+    function examples() {
+      return Array.from({ length: 6 }, (_, i) =>
+        [
+          ["Paycheck", "Salary", 420000 + i * 20000],
+          ["Apartment", "Home", -142000],
+          ["Market", "Food", -32000 - i * 3500],
+          ["Train", "Travel", -12000 - (i % 3) * 34000],
+          ["Books", "Shopping", -8900],
+          ["Gym", "Health", -4500],
+        ].map(([label, category, cents], j) => ({
+          label,
+          category,
+          cents,
+          day: period(-i) + "-0" + (6 - j),
+        })),
+      ).flat();
+    }
+    function reset() {
+      filter = "";
+      $("search").value = "";
+      render();
+    }
+    function render() {
+      const data = sample ? examples() : entries;
+      const rows = data.filter((r) => r.day.startsWith(month.value));
+      const [inc, out] = totals(rows);
+      $("net").textContent = money(inc - out);
+      $("income").textContent = money(inc);
+      $("expenses").textContent = money(out);
+      $("demo").textContent = sample ? "Exit sample" : "Sample data";
+      $("add").disabled = sample;
+      $("notice").textContent = sample ? "Viewing sample data · Read only" : "";
+      const months = Array.from({ length: 6 }, (_, i) => period(i - 5));
+      const sums = months.map((m) =>
+        totals(data.filter((r) => r.day.startsWith(m))),
+      );
+      const max = Math.max(1, ...sums.flat());
+      $("bars").replaceChildren();
+      months.forEach((m, i) => {
+        const b = el("button", $("bars")),
+          pair = el("div", b);
+        if (m === month.value) b.className = "active";
+        sums[i].forEach((n, j) => {
+          const bar = el("i", pair);
+          bar.className = j ? "out" : "";
+          bar.style.height = (n / max) * 100 + "%";
+        });
+        el(
+          "span",
+          b,
+          new Date(m + "-01T12:00Z").toLocaleString("en", {
+            month: "short",
+            timeZone: "UTC",
+          }),
+        );
+        b.title =
+          m +
+          " · Income " +
+          money(sums[i][0]) +
+          " · Expenses " +
+          money(sums[i][1]);
+        b.setAttribute("aria-label", b.title);
+        b.onmouseenter = b.onfocus = () => ($("detail").textContent = b.title);
+        b.onclick = () => {
+          month.value = m;
+          reset();
+        };
+        if (m === month.value) $("detail").textContent = b.title;
+      });
+      $("cats").replaceChildren();
+      const groups = new Map();
+      for (const r of rows)
+        if (r.cents < 0)
+          groups.set(r.category, (groups.get(r.category) || 0) - r.cents);
+      if (!groups.size) el("p", $("cats"), "No expenses this month.");
+      for (const [name, n] of [...groups].sort((a, b) => b[1] - a[1])) {
+        const b = el("button", $("cats"), name);
+        el("b", b, money(n));
+        const meter = el("meter", b);
+        meter.max = out;
+        meter.value = n;
+        meter.setAttribute("aria-label", name);
+        if (filter === name) b.className = "active";
+        b.onclick = () => {
+          filter = filter === name ? "" : name;
+          render();
+        };
+      }
+      $("clear").hidden = !filter;
+      $("clear").textContent = filter + " ×";
+      $("list").replaceChildren();
+      for (const r of rows) {
+        if (filter && (filter !== r.category || r.cents > 0)) continue;
+        if (
+          !(r.label + " " + r.category)
+            .toLowerCase()
+            .includes($("search").value.toLowerCase())
+        )
+          continue;
+        const row = el("div", $("list"));
+        row.className = "row";
+        const info = el("div", row, r.label);
+        el("small", info, r.day + " · " + r.category);
+        el("b", row, money(r.cents)).className = r.cents > 0 ? "positive" : "";
+        if (!sample) el("button", row, "Edit").onclick = () => openEntry(r);
+      }
+      if (!$("list").childElementCount)
+        el(
+          "p",
+          $("list"),
+          rows.length
+            ? "No matching transactions."
+            : "No entries yet. Add a transaction or explore sample data.",
+        );
+    }
+    $("clear").onclick = () => {
+      filter = "";
+      render();
+    };
+    $("search").oninput = render;
+    month.onchange = () => {
+      if (!month.value || !month.validity.valid) month.value = anchor;
+      anchor = month.value;
+      reset();
+    };
+    $("demo").onclick = () => {
+      sample = !sample;
+      reset();
+    };
+    const type = $("type");
+    type.onchange = () => {
+      $("category").replaceChildren();
+      for (const c of type.value === "Income"
+        ? ["Salary", "Freelance", "Other"]
+        : ["Home", "Food", "Travel", "Shopping", "Health", "Other"])
+        el("option", $("category"), c);
+    };
+    function openEntry(r) {
+      editing = r?.id;
+      $("title").textContent = r ? "Edit transaction" : "New transaction";
+      $("remove").hidden = !r;
+      type.value = r?.cents > 0 ? "Income" : "Expense";
+      type.onchange();
+      if (r) $("category").value = r.category;
+      $("label").value = r?.label || "";
+      $("day").value =
+        r?.day || (today.startsWith(month.value) ? today : month.value + "-01");
+      $("amount").value = r ? Math.abs(r.cents) / 100 : "";
+      dialog.showModal();
+    }
+    $("add").onclick = () => openEntry();
+    $("cancel").onclick = () => dialog.close();
+    async function load() {
+      const response = await fetch("/entries");
+      if (!response.ok) throw Error();
+      entries = await response.json();
+      reset();
+    }
+    async function save(method, body) {
+      const buttons = dialog.querySelectorAll("button");
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const res = await fetch("/entries" + (editing ? "/" + editing : ""), {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw Error();
+        dialog.close();
+        if (body) anchor = month.value = body.day.slice(0, 7);
+        await load();
+      } catch {
+        alert("Could not confirm the change. Reload before retrying.");
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+    $("remove").onclick = () => {
+      if (confirm("Delete this transaction permanently?")) save("DELETE");
+    };
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      save(editing ? "PUT" : "POST", {
+        day: $("day").value,
+        label: $("label").value,
+        category: $("category").value,
+        cents:
+          Math.round(Number($("amount").value) * 100) *
+          (type.value === "Income" ? 1 : -1),
+      });
+    };
+    load().catch(
+      () =>
+        ($("notice").textContent =
+          "Start the Node server and reload this page."),
+    );
+  </script>
+</html>
